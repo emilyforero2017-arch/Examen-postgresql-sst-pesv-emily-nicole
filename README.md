@@ -1,114 +1,112 @@
-<p align="center">
-  <img src="docs/assets/postgres-portada.svg" alt="SST y PESV — Base de datos en PostgreSQL" width="100%">
-</p>
+# PostgreSQL · SST y PESV
 
-<p align="center">
-  <strong>Información organizada. Procesos trazables.</strong><br>
-  Diseño e implementación de una base de datos para SST y PESV.<br><br>
-  <strong>Emily Murcia Forero · Nicole Inis Quintero</strong>
-</p>
+### Diseño e implementación de una base de datos para la gestión organizacional
 
-<p align="center">
-  <a href="postgrest%20nicole%20y%20emily%20examen.md">Ver examen completo</a> ·
-  <a href="#contenido-del-examen">Contenido</a> ·
-  <a href="#implementación">Implementación</a>
-</p>
+**Autoras:** Emily Murcia Forero y Nicole Inis Quintero.
 
 ---
 
-<p align="center">
-  <strong>20 tablas</strong> ·
-  <strong>15 procedimientos almacenados</strong> ·
-  <strong>8 funciones almacenadas</strong>
-</p>
+## Presentación
 
-## Acerca del proyecto
+Este proyecto académico desarrolla una base de datos en PostgreSQL para gestionar información de Seguridad y Salud en el Trabajo (SST) y del Plan Estratégico de Seguridad Vial (PESV).
 
-Este proyecto desarrolla una base de datos en **PostgreSQL** para administrar información de **Seguridad y Salud en el Trabajo (SST)** y del **Plan Estratégico de Seguridad Vial (PESV)** de varias organizaciones.
+La solución permite organizar trabajadores, cargos, sistemas, módulos, plantillas y documentos de varias organizaciones, incorporando reglas de integridad, seguimiento documental y auditoría.
 
-La solución reúne trabajadores, cargos, sistemas, módulos, plantillas y documentos. Incluye consultas e indicadores para hacer seguimiento a los procesos, junto con mecanismos para validar cambios, registrar auditorías y controlar bloqueos de edición.
+## Objetivo
 
-> **Enfoque multi-tenant:** la información propia de cada organización se relaciona mediante su identificador. Las claves foráneas compuestas ayudan a evitar asociaciones entre registros de organizaciones diferentes.
+Diseñar e implementar una base de datos relacional que permita administrar información de varias organizaciones, mantener relaciones coherentes entre sus registros y consultar indicadores para apoyar el seguimiento de sus procesos.
 
-## Contenido del examen
+## Alcance del desarrollo
 
-| Bloque | Desarrollo |
+| Componente | Contenido |
 | :--- | :--- |
-| **Modelo relacional** | Creación de 20 tablas, claves primarias, claves foráneas y restricciones de integridad. |
-| **Datos de ejemplo** | Inserción de registros para consultar las entidades y sus relaciones. |
-| **Consultas básicas** | Selección, filtros y ordenamiento de información. |
-| **Consultas intermedias** | Cruces de tablas, agrupaciones y análisis de relaciones. |
-| **Consultas avanzadas** | Indicadores y análisis del seguimiento documental. |
-| **Vistas** | Vistas y vistas materializadas para organizar consultas y resúmenes. |
-| **Procedimientos** | Operaciones para actualizar información y gestionar asignaciones. |
-| **Funciones** | Cálculo de cantidades, porcentajes, clasificaciones y resultados tabulares. |
-| **Triggers** | Validaciones automáticas, auditoría y control de bloqueos de edición. |
+| Modelo relacional | 20 tablas con claves primarias, claves foráneas y restricciones. |
+| Datos de ejemplo | Registros para explorar las entidades y sus relaciones. |
+| Consultas | Ejercicios básicos, intermedios y avanzados. |
+| Vistas | Vistas y vistas materializadas para organizar consultas e indicadores. |
+| Procedimientos almacenados | 15 procedimientos para gestionar operaciones y asignaciones. |
+| Funciones almacenadas | 8 funciones para obtener cantidades, porcentajes y clasificaciones. |
+| Triggers | Validaciones automáticas, auditoría y control de bloqueos de edición. |
 
-## Implementación
+## Organización de la información
+
+El modelo utiliza un enfoque **multi-tenant**: la información propia de cada organización se relaciona mediante su identificador.
+
+Las claves foráneas compuestas ayudan a evitar asociaciones entre registros de organizaciones diferentes.
 
 ### Organizaciones y ubicación
 
-Se modelan los tamaños empresariales y la ubicación por país, departamento y municipio. Las claves foráneas compuestas permiten comprobar la coherencia de esa jerarquía geográfica.
+Administración de organizaciones, tamaños empresariales, países, departamentos y municipios, con restricciones para mantener la coherencia geográfica.
 
 ### Personas y cargos
 
-Cada persona y cada cargo pertenecen a una organización. El modelo incluye restricciones para que una persona solo tenga asignado un cargo de su propia organización.
+Registro de personas y cargos asociados a cada organización. Una persona solo puede tener asignado un cargo de su propia organización.
 
 ### Sistemas y módulos
 
-Las organizaciones pueden tener sistemas SST y PESV asignados, junto con sus módulos. Se incorporan validaciones para habilitar módulos únicamente cuando el sistema correspondiente esté habilitado para la organización.
+Asignación de sistemas SST y PESV a las organizaciones y gestión de sus módulos habilitados.
 
 ### Plantillas y documentos
 
-Las plantillas se asignan a organizaciones y se relacionan con etapas PHVA. Los documentos manejan los estados `no_iniciado`, `borrador` y `finalizado`, con restricciones sobre su fecha de finalización.
+Asignación de plantillas por organización y etapa PHVA, junto con el seguimiento de documentos en los estados:
 
-### Integridad y auditoría
+- `no_iniciado`
+- `borrador`
+- `finalizado`
 
-Se utilizan restricciones `CHECK`, `UNIQUE` y claves foráneas, complementadas con triggers. La tabla de auditoría registra los eventos contemplados por el proyecto.
+### Auditoría y edición
 
-### Bloqueos de edición
-
-Los bloqueos incorporan vencimiento, validaciones y mecanismos de concurrencia para controlar la edición de los recursos.
+Registro de los eventos contemplados por el proyecto y control de bloqueos de edición mediante vencimientos, validaciones y mecanismos de concurrencia.
 
 ## Ciclo PHVA
 
-<p align="center">
-  <img src="docs/assets/ciclo-phva.svg" alt="Ciclo PHVA: Planear, Hacer, Verificar y Actuar" width="100%">
-</p>
-
-El seguimiento de las plantillas se organiza mediante las cuatro etapas de mejora continua:
+Las plantillas se relacionan con las cuatro etapas de mejora continua:
 
 | Etapa | Nombre | Propósito |
 | :---: | :--- | :--- |
-| **P** | **Planear** | Definir objetivos, actividades y recursos. |
-| **H** | **Hacer** | Desarrollar las actividades planificadas. |
-| **V** | **Verificar** | Revisar resultados y hacer seguimiento. |
-| **A** | **Actuar** | Aplicar ajustes y acciones de mejora. |
+| P | Planear | Definir objetivos, actividades y recursos. |
+| H | Hacer | Desarrollar las actividades planificadas. |
+| V | Verificar | Revisar resultados y hacer seguimiento. |
+| A | Actuar | Aplicar ajustes y acciones de mejora. |
+
+## Integridad de los datos
+
+La implementación utiliza:
+
+- Claves primarias para identificar los registros.
+- Claves foráneas para conservar las relaciones.
+- Restricciones `UNIQUE` para evitar duplicados.
+- Restricciones `CHECK` para validar valores y estados.
+- Triggers para aplicar reglas y registrar eventos.
+- Transacciones y bloqueos para coordinar operaciones.
 
 ## Tecnologías utilizadas
 
-| Tecnología | Uso en el proyecto |
+| Tecnología | Aplicación |
 | :--- | :--- |
-| **PostgreSQL** | Motor de base de datos relacional. |
-| **SQL** | Definición de tablas, carga de datos y consultas. |
-| **PL/pgSQL** | Procedimientos, funciones y lógica de triggers. |
-| **Docker** | Acceso al contenedor PostgreSQL indicado en el documento. |
-| **Markdown** | Documentación del examen y presentación del repositorio. |
+| PostgreSQL | Motor de base de datos relacional. |
+| SQL | Creación de tablas, inserción de datos y consultas. |
+| PL/pgSQL | Procedimientos, funciones y lógica de triggers. |
+| Docker | Acceso al contenedor PostgreSQL indicado en el documento. |
+| Markdown | Documentación del examen y del repositorio. |
 
 ## Documento del examen
 
-El documento principal reúne el planteamiento del problema, el código SQL y las soluciones de los ejercicios.
+El documento principal contiene el planteamiento del problema, la implementación SQL y las soluciones de los ejercicios.
 
-### [Abrir el examen de Emily y Nicole](postgrest%20nicole%20y%20emily%20examen.md)
+**[Consultar el examen completo](postgrest%20nicole%20y%20emily%20examen.md)**
 
-Para seguir el desarrollo, consulta sus secciones en este orden:
+### Orden de consulta
 
-1. **Modelo y datos:** creación de la base de datos, tablas y registros de ejemplo.
-2. **Consultas:** ejercicios básicos, intermedios y avanzados.
-3. **Vistas:** consultas orientadas a vistas y vistas materializadas.
-4. **Lógica almacenada:** procedimientos, funciones y triggers.
+1. Creación de la base de datos y las tablas.
+2. Inserción de datos de ejemplo.
+3. Consultas básicas, intermedias y avanzadas.
+4. Vistas y vistas materializadas.
+5. Procedimientos almacenados.
+6. Funciones almacenadas.
+7. Triggers.
 
-El documento combina comandos de terminal, instrucciones de `psql` y bloques SQL. Cada bloque debe ejecutarse en el entorno correspondiente, respetando las dependencias entre tablas, vistas y rutinas.
+El documento combina comandos de terminal, instrucciones de `psql` y bloques SQL. Cada bloque debe ejecutarse en su entorno correspondiente, respetando las dependencias entre los objetos de la base de datos.
 
 ## Autoras
 
@@ -117,7 +115,4 @@ El documento combina comandos de terminal, instrucciones de `psql` y bloques SQL
 
 ---
 
-<p align="center">
-  <strong>PostgreSQL · SST · PESV</strong><br>
-  Proyecto académico · Emily Murcia Forero y Nicole Inis Quintero
-</p>
+*Proyecto académico de PostgreSQL aplicado a la gestión de SST y PESV.*
